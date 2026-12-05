@@ -27,6 +27,11 @@ foram incorporados aqui e especializados).
 3. Peça uma auditoria de `examples/app.py` (ver `examples/README.md`) e observe o
    agente acionar a skill de análise de vulnerabilidades.
 
+## Execução de exemplo
+`report/demo-run.md` traz uma execução do agente auditando `examples/app.py`
+(identifica o SQL Injection, cita OWASP A03 / MITRE T1190, corrige com consulta
+parametrizada e revalida), com o prompt para reproduzir num harness.
+
 ## Estrutura
 ```
 guardai/
