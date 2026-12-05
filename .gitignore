@@ -1,0 +1,21 @@
+# lab artifacts
+loot/
+**/report/evidence/
+*.log
+*.pot
+*.restore
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# os
+Thumbs.db
+.DS_Store
+
+# agent context (local only)
+CLAUDE.md
+AGENTS.md
+.claude/
