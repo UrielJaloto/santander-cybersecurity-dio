@@ -12,6 +12,9 @@ foram incorporados aqui e especializados).
 - **Skill `vulnerability-analysis`** (`skills/vulnerability-analysis/`) — roteiro
   de análise defensiva: contexto → risco → impacto → correção → prevenção, com
   regras explícitas de não produzir ataques contra sistemas reais.
+- **Skill `log-analysis`** (`skills/log-analysis/`) — contribuição extra:
+  investigação defensiva de logs (base → indicadores → correlação → resposta),
+  atendendo ao desafio final da aula de criar novas habilidades.
 - **Knowledge `security-basics`** (`agent/knowledge/security-basics.md`) —
   vulnerabilidade, ameaça, risco, tríade CIA, OWASP, boas práticas.
 - **Persona e `AGENTS.md`** — registram a especialização em segurança e quando
