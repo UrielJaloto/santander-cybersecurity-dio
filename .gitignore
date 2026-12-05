@@ -24,3 +24,7 @@ Thumbs.db
 CLAUDE.md
 AGENTS.md
 .claude/
+
+# guardai vendors the DIO Agent: these files ARE the product, keep them tracked
+!guardai/CLAUDE.md
+!guardai/AGENTS.md
