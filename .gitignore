@@ -5,6 +5,11 @@ loot/
 *.pot
 *.restore
 
+# lab sandbox (generated, disposable)
+**/sandbox/
+*.key
+*.enc
+
 # python
 __pycache__/
 *.pyc
