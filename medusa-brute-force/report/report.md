@@ -49,12 +49,30 @@ Reconhecimento (nmap) → geração de wordlists → força bruta por serviço (
 - Severidade: **Alta** — credenciais e dados em texto claro.
 - Evidência: `evidence/loot_ftp.log`
 
-### 4.3 Telnet
-- Comando: `medusa ... -M telnet`
-- Resultado: sem credencial casada nesta wordlist (serviço baseado em banner;
-  requer ajuste de prompts). Fica como item de ampliação.
+### 4.3 Telnet — serviço inseguro (cleartext)
+- A porta 23 está aberta com `telnetd` (protocolo em texto claro).
+- Brute force com Medusa e Hydra não negociou o prompt de login deste `telnetd`
+  dentro do tempo definido, mesmo com a credencial válida — limitação de
+  manuseio de banner/prompt das ferramentas, não robustez da senha.
+- Independentemente disso, Telnet trafega credenciais em claro e deve ser
+  **desativado** em favor de SSH. Evidência: `evidence/loot_telnet_hydra.log`.
 
-### 4.4 Cadeia SMB (enumeração + spraying) — comprometido
+### 4.4 Login web — DVWA (Hydra http-post-form) — comprometido
+- Comando: `hydra -l admin -P passwords.txt 192.168.56.101 http-post-form "/dvwa/login.php:username=^USER^&password=^PASS^&Login=Login:Login failed" -f`
+- Resultado: `[80][http-post-form] login: admin password: password`.
+- Severidade: **Alta** — formulário sem rate limiting, lockout ou CAPTCHA.
+- Evidência: `evidence/loot_web_dvwa.log`.
+
+### 4.5 Quebra offline de hash — John the Ripper
+- Técnica demonstrada sobre um par passwd/shadow de laboratório com senha fraca
+  (MD5-crypt, usuário `labuser`).
+- Comando: `unshadow passwd shadow > combined && john --wordlist=passwords.txt combined`.
+- Resultado: senha `batman` quebrada (`john --show` → `labuser:batman`).
+- Observação: ilustra o ataque offline quando o atacante já possui os hashes;
+  obter o `/etc/shadow` real exigiria acesso root no alvo.
+- Evidência: `evidence/loot_john_show.txt`.
+
+### 4.6 Cadeia SMB (enumeração + spraying) — comprometido
 - Login anônimo permitido; shares expostos: `print$`, `tmp` ("oh noes!"), `opt`,
   `IPC$`, `ADMIN$` (Samba 3.0.20-Debian). Evidência: `evidence/loot_smb_shares.txt`.
 - enum4linux enumerou usuários locais via RID (root, user, postgres, www-data,
@@ -71,6 +89,8 @@ Reconhecimento (nmap) → geração de wordlists → força bruta por serviço (
 |--------|---------|------------|---------------|
 | Senha padrão administrativa (msfadmin) | SSH | Crítica | Alta |
 | Credenciais em texto claro | FTP | Alta | Alta |
+| Login web sem anti-brute-force (admin:password) | HTTP/DVWA | Alta | Alta |
+| Serviço Telnet em texto claro | Telnet | Média | Média |
 | Login SMB anônimo + share exposto | SMB | Alta | Alta |
 | Conta SMB fraca com acesso a ADMIN$ | SMB | Alta | Média |
 
@@ -93,6 +113,7 @@ Reconhecimento (nmap) → geração de wordlists → força bruta por serviço (
 O Metasploitable 2 demonstrou, de forma controlada, como senhas fracas/padrão e
 serviços sem proteção anti-brute-force levam a comprometimento imediato: a mesma
 credencial trivial (`msfadmin:msfadmin`) abriu SSH, FTP e SMB (com acesso a
-ADMIN$). As mitigações da seção 6 — senhas fortes, MFA, fail2ban, fim de
+ADMIN$), o login web do DVWA caiu com `admin:password`, e o John quebrou um hash
+fraco em segundos. As mitigações da seção 6 — senhas fortes, MFA, fail2ban, fim de
 protocolos em texto claro e desativação de acesso anônimo — eliminam a maior
 parte da superfície de ataque explorada.
